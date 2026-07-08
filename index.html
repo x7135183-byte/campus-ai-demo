@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<!-- saved from url=(0014)about:internet -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校边AI增长助手 - 交互Demo</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, "PingFang SC", "SF Pro Display", "Microsoft YaHei", sans-serif;
+  background: #1a1a2e;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.phone-frame {
+  width: 390px;
+  height: 844px;
+  background: #000;
+  border-radius: 50px;
+  padding: 12px;
+  position: relative;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 0 0 0 2px #333;
+}
+.phone-screen {
+  width: 100%;
+  height: 100%;
+  background: #f5f5f7;
+  border-radius: 40px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Status bar */
+.status-bar {
+  height: 54px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 30px 8px;
+  position: relative;
+  z-index: 100;
+}
+.status-bar .time { font-size: 15px; font-weight: 600; color: #fff; }
+.status-bar .icons { display: flex; gap: 5px; font-size: 12px; color: #fff; }
+.notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 160px;
+  height: 34px;
+  background: #000;
+  border-radius: 0 0 20px 20px;
+}
+
+/* App container */
+.app {
+  height: calc(100% - 54px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.app::-webkit-scrollbar { display: none; }
+
+/* Pages */
+.page { display: none; min-height: 100%; }
+.page.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== HOME PAGE ===== */
+.home-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px 20px 30px;
+  border-radius: 0 0 30px 30px;
+}
+.home-header h1 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 4px;
+}
+.home-header p {
+  font-size: 13px;
+  color: rgba(255,255,255,0.8);
+}
+.home-stats {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.stat-card {
+  flex: 1;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+}
+.stat-card .num { font-size: 22px; font-weight: 700; color: #fff; }
+.stat-card .label { font-size: 10px; color: rgba(255,255,255,0.8); margin-top: 2px; }
+
+.home-body { padding: 20px; }
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 12px;
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.action-btn {
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  text-align: left;
+}
+.action-btn:active { transform: scale(0.96); }
+.action-btn .icon { font-size: 28px; margin-bottom: 8px; }
+.action-btn .title { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+.action-btn .desc { font-size: 10px; color: #888; margin-top: 3px; line-height: 1.4; }
+
+.action-btn.full-width {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.action-btn.full-width .icon { font-size: 32px; margin-bottom: 0; }
+
+/* Alert card */
+.alert-card {
+  background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+  border: 1px solid #ffcc80;
+}
+.alert-card .alert-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #e65100;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.alert-card .alert-text {
+  font-size: 12px;
+  color: #bf360c;
+  line-height: 1.5;
+}
+.alert-card .alert-btn {
+  margin-top: 10px;
+  background: #e65100;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Bottom nav */
+.bottom-nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
+  background: #fff;
+  border-top: 1px solid #eee;
+  display: flex;
+  align-items: flex-start;
+  padding-top: 10px;
+  padding-bottom: 20px;
+  z-index: 50;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+.nav-item .nav-icon { font-size: 22px; }
+.nav-item .nav-label { font-size: 10px; color: #999; }
+.nav-item.active .nav-label { color: #667eea; font-weight: 600; }
+
+/* ===== GENERATE PAGE ===== */
+.gen-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.back-btn {
+  background: rgba(255,255,255,0.2);
+  border: none;
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 18px;
+  color: #fff;
+}
+.gen-header h2 { font-size: 17px; font-weight: 600; color: #fff; }
+
+.gen-body { padding: 20px; padding-bottom: 100px; }
+.form-group { margin-bottom: 16px; }
+.form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin-bottom: 6px;
+  display: block;
+}
+.form-hint { font-size: 11px; color: #999; font-weight: 400; margin-left: 4px; }
+.form-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  background: #fff;
+}
+.form-input:focus { border-color: #667eea; }
+.form-input::placeholder { color: #ccc; }
+
+.platform-select {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.platform-tag {
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  border: 1.5px solid #e0e0e0;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #666;
+}
+.platform-tag.selected {
+  background: #667eea;
+  color: #fff;
+  border-color: #667eea;
+}
+
+.gen-btn {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.gen-btn:active { transform: scale(0.98); }
+.gen-btn.loading {
+  pointer-events: none;
+  opacity: 0.8;
+}
+.gen-btn .spinner {
+  display: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto;
+}
+.gen-btn.loading .spinner { display: block; }
+.gen-btn.loading .btn-text { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== RESULT PAGE ===== */
+.result-body { padding: 20px; padding-bottom: 100px; }
+.result-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.result-tabs::-webkit-scrollbar { display: none; }
+.result-tab {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  background: #eee;
+  color: #666;
+}
+.result-tab.active {
+  background: #667eea;
+  color: #fff;
+}
+
+.result-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid #eee;
+  animation: slideUp 0.4s ease;
+}
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.result-card .version-tag {
+  display: inline-block;
+  background: #e8eaf6;
+  color: #667eea;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+.result-card .version-tag.hot { background: #ffebee; color: #e74c3c; }
+.result-card .version-tag.rec { background: #e8f5e9; color: #2e7d32; }
+.result-card h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 6px;
+}
+.result-card .content-text {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #333;
+  margin-bottom: 10px;
+}
+.result-card .tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.result-card .tag {
+  font-size: 10px;
+  color: #667eea;
+  background: #f0f0ff;
+  padding: 3px 8px;
+  border-radius: 10px;
+}
+.result-card .actions {
+  display: flex;
+  gap: 8px;
+}
+.copy-btn {
+  flex: 1;
+  padding: 8px;
+  border: 1.5px solid #667eea;
+  background: #fff;
+  color: #667eea;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.copy-btn:active { background: #667eea; color: #fff; }
+.copy-btn.copied { background: #4caf50; border-color: #4caf50; color: #fff; }
+
+/* ===== CUSTOMER PAGE ===== */
+.cust-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+  border-radius: 0 0 24px 24px;
+}
+.cust-header h2 { font-size: 17px; font-weight: 600; color: #fff; }
+.cust-header p { font-size: 12px; color: rgba(255,255,255,0.8); margin-top: 4px; }
+.cust-stats {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.cust-stat {
+  flex: 1;
+  background: rgba(255,255,255,0.15);
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+}
+.cust-stat .num { font-size: 20px; font-weight: 700; color: #fff; }
+.cust-stat .label { font-size: 9px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+
+.cust-body { padding: 16px; padding-bottom: 100px; }
+.customer-item {
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #eee;
+}
+.customer-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+.customer-info { flex: 1; }
+.customer-info .name { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+.customer-info .detail { font-size: 11px; color: #999; margin-top: 2px; }
+.customer-badge {
+  font-size: 9px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.badge-sleeping { background: #fff3e0; color: #e65100; }
+.badge-active { background: #e8f5e9; color: #2e7d32; }
+.badge-new { background: #e3f2fd; color: #1565c0; }
+
+.recall-card {
+  background: linear-gradient(135deg, #e8eaf6, #f3e5f5);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  border: 1px solid #e0e0e0;
+}
+.recall-card .recall-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 6px;
+}
+.recall-card .recall-text {
+  font-size: 11px;
+  color: #555;
+  line-height: 1.5;
+  font-style: italic;
+  background: #fff;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.recall-card .recall-actions {
+  display: flex;
+  gap: 6px;
+}
+.recall-btn {
+  flex: 1;
+  padding: 7px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+.recall-btn.primary { background: #667eea; color: #fff; }
+.recall-btn.secondary { background: #fff; color: #667eea; border: 1px solid #667eea; }
+
+/* ===== CAMPAIGN PAGE ===== */
+.camp-body { padding: 20px; padding-bottom: 100px; }
+.campaign-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid #eee;
+}
+.campaign-card .camp-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 4px;
+}
+.campaign-card .camp-desc {
+  font-size: 11px;
+  color: #888;
+  margin-bottom: 12px;
+}
+.camp-section {
+  margin-bottom: 10px;
+}
+.camp-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #667eea;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.camp-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.camp-tag {
+  font-size: 11px;
+  background: #f5f5f7;
+  color: #555;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+.camp-tag.keyword { background: #e8eaf6; color: #667eea; }
+.camp-tag.interest { background: #e8f5e9; color: #2e7d32; }
+
+.material-cards {
+  display: flex;
+  gap: 8px;
+}
+.material-item {
+  flex: 1;
+  background: #f9f9fb;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+  border: 1px solid #eee;
+}
+.material-item .mat-icon { font-size: 24px; margin-bottom: 4px; }
+.material-item .mat-text { font-size: 10px; color: #555; line-height: 1.4; }
+.material-item .mat-label { font-size: 9px; color: #999; margin-top: 4px; }
+
+.budget-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f5f5f7;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+.budget-bar .amount { font-size: 22px; font-weight: 800; color: #667eea; }
+.budget-bar .info { font-size: 11px; color: #888; line-height: 1.4; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 100px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 13px;
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 999;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Side panel - phone info */
+.side-panel {
+  position: fixed;
+  right: 40px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 220px;
+}
+.side-panel h3 {
+  font-size: 14px;
+  color: #fff;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+.side-panel .step {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  align-items: flex-start;
+}
+.side-panel .step-num {
+  width: 24px;
+  height: 24px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #fff;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.side-panel .step-num.active { background: #667eea; }
+.side-panel .step-text { font-size: 12px; color: rgba(255,255,255,0.7); line-height: 1.5; }
+.side-panel .step-text strong { color: #fff; }
+
+/* Responsive */
+@media (max-width: 800px) {
+  .side-panel { display: none; }
+  body { padding: 0; background: #f5f5f7; }
+  .phone-frame {
+    width: 100%;
+    height: 100vh;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    background: #f5f5f7;
+  }
+  .phone-screen { border-radius: 0; }
+  .notch { display: none; }
+  .status-bar { padding: 8px 20px; height: 44px; }
+}
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <div class="phone-screen">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="time">9:41</div>
+      <div class="icons">📶 📡 🔋</div>
+      <div class="notch"></div>
+    </div>
+
+    <!-- App Content -->
+    <div class="app">
+      
+      <!-- ===== HOME PAGE ===== -->
+      <div class="page active" id="page-home">
+        <div class="home-header">
+          <h1>校边AI增长助手</h1>
+          <p>今天想帮店里做什么？</p>
+          <div class="home-stats">
+            <div class="stat-card">
+              <div class="num">128</div>
+              <div class="label">累计客户</div>
+            </div>
+            <div class="stat-card">
+              <div class="num">23</div>
+              <div class="label">本周新客</div>
+            </div>
+            <div class="stat-card">
+              <div class="num">8</div>
+              <div class="label">待召回</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-body">
+          <!-- Alert -->
+          <div class="alert-card">
+            <div class="alert-title">🔔 提醒</div>
+            <div class="alert-text">有8位老客超过30天没来了，其中3位是高频消费学生。建议今天发送新品优惠券召回。</div>
+            <button class="alert-btn" onclick="showPage(&#39;page-customers&#39;)">立即查看 →</button>
+          </div>
+
+          <div class="section-title">今天想做什么？</div>
+          <div class="action-grid">
+            <button class="action-btn" onclick="showPage(&#39;page-generate&#39;)">
+              <div class="icon">📝</div>
+              <div class="title">生成小红书内容</div>
+              <div class="desc">3分钟生成种草笔记</div>
+            </button>
+            <button class="action-btn" onclick="showPage(&#39;page-generate&#39;)">
+              <div class="icon">🎨</div>
+              <div class="title">生成促销海报</div>
+              <div class="desc">上传商品图自动生成</div>
+            </button>
+            <button class="action-btn" onclick="showPage(&#39;page-generate&#39;)">
+              <div class="icon">💬</div>
+              <div class="title">生成微信群话术</div>
+              <div class="desc">适合学生群的促销文案</div>
+            </button>
+            <button class="action-btn" onclick="showPage(&#39;page-customers&#39;)">
+              <div class="icon">👋</div>
+              <div class="title">召回老客户</div>
+              <div class="desc">自动找出沉睡客户</div>
+            </button>
+            <button class="action-btn full-width" onclick="showPage(&#39;page-campaign&#39;)">
+              <div class="icon">🚀</div>
+              <div>
+                <div class="title">开学季活动方案</div>
+                <div class="desc">一键生成完整活动方案 + 聚光投放建议</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== GENERATE PAGE ===== -->
+      <div class="page" id="page-generate">
+        <div class="gen-header">
+          <button class="back-btn" onclick="showPage(&#39;page-home&#39;)">←</button>
+          <h2>AI内容生成</h2>
+        </div>
+        <div class="gen-body">
+          <div class="form-group">
+            <label class="form-label">主推产品 <span class="form-hint">今天想推什么？</span></label>
+            <input class="form-input" id="input-product" placeholder="例如：芋泥麻薯奶茶" value="手打冰柠檬茶">
+          </div>
+          <div class="form-group">
+            <label class="form-label">优惠活动 <span class="form-hint">有什么福利？</span></label>
+            <input class="form-input" id="input-promo" placeholder="例如：第二杯半价 / 凭学生证立减3元" value="学生证立减3元，买二送一">
+          </div>
+          <div class="form-group">
+            <label class="form-label">目标人群 <span class="form-hint">想吸引谁？</span></label>
+            <input class="form-input" id="input-audience" placeholder="例如：大一新生 / 考研党 / 女生宿舍" value="军训新生、怕晒的女生">
+          </div>
+          <div class="form-group">
+            <label class="form-label">发布平台</label>
+            <div class="platform-select">
+              <span class="platform-tag selected" onclick="toggleTag(this)">小红书</span>
+              <span class="platform-tag" onclick="toggleTag(this)">朋友圈</span>
+              <span class="platform-tag" onclick="toggleTag(this)">微信群</span>
+              <span class="platform-tag" onclick="toggleTag(this)">抖音</span>
+            </div>
+          </div>
+          <button class="gen-btn" id="generateBtn" onclick="startGenerate()">
+            <span class="btn-text">✨ 一键生成3版内容</span>
+            <div class="spinner"></div>
+          </button>
+
+          <!-- Results (hidden initially) -->
+          <div id="results" style="display:none; margin-top: 20px;">
+            <div class="section-title">已为你生成3版内容</div>
+            <div class="result-tabs">
+              <button class="result-tab active" onclick="showResult(0, this)">A版 · 场景种草</button>
+              <button class="result-tab" onclick="showResult(1, this)">B版 · 优惠吸引</button>
+              <button class="result-tab" onclick="showResult(2, this)">C版 · 自然推荐</button>
+            </div>
+            <div id="result-content"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CUSTOMERS PAGE ===== -->
+      <div class="page" id="page-customers">
+        <div class="cust-header">
+          <button class="back-btn" onclick="showPage(&#39;page-home&#39;)" style="position:absolute;top:16px;left:16px;">←</button>
+          <h2 style="margin-top: 8px;">客户管理</h2>
+          <p>扫码领券自动记录，到店核销自动统计</p>
+          <div class="cust-stats">
+            <div class="cust-stat">
+              <div class="num">128</div>
+              <div class="label">总客户</div>
+            </div>
+            <div class="cust-stat">
+              <div class="num">45</div>
+              <div class="label">本月活跃</div>
+            </div>
+            <div class="cust-stat">
+              <div class="num">8</div>
+              <div class="label">待召回</div>
+            </div>
+            <div class="cust-stat">
+              <div class="num">12</div>
+              <div class="label">新客</div>
+            </div>
+          </div>
+        </div>
+        <div class="cust-body">
+          <div class="section-title" style="margin-top:4px;">🔔 智能召回建议</div>
+          <div class="recall-card">
+            <div class="recall-title">💡 张同学 · 45天未到店</div>
+            <div class="recall-text">"上次买手打柠檬茶的同学，本周新品上市，凭此消息享8折优惠～欢迎回来！"</div>
+            <div class="recall-actions">
+              <button class="recall-btn primary" onclick="showToast(&#39;已通过微信发送召回消息&#39;)">发送召回</button>
+              <button class="recall-btn secondary" onclick="showToast(&#39;已复制话术&#39;)">复制话术</button>
+            </div>
+          </div>
+          <div class="recall-card">
+            <div class="recall-title">💡 李同学 · 38天未到店</div>
+            <div class="recall-text">"宿舍四人下午茶套餐上新啦，人均不到10元，本周限时优惠～"</div>
+            <div class="recall-actions">
+              <button class="recall-btn primary" onclick="showToast(&#39;已通过微信发送召回消息&#39;)">发送召回</button>
+              <button class="recall-btn secondary" onclick="showToast(&#39;已复制话术&#39;)">复制话术</button>
+            </div>
+          </div>
+
+          <div class="section-title" style="margin-top:16px;">最近客户</div>
+          <div class="customer-item">
+            <div class="customer-avatar" style="background:#667eea;">王</div>
+            <div class="customer-info">
+              <div class="name">王同学</div>
+              <div class="detail">消费12次 · 最近消费：今天</div>
+            </div>
+            <span class="customer-badge badge-active">高频</span>
+          </div>
+          <div class="customer-item">
+            <div class="customer-avatar" style="background:#e74c3c;">张</div>
+            <div class="customer-info">
+              <div class="name">张同学</div>
+              <div class="detail">消费5次 · 45天未到店</div>
+            </div>
+            <span class="customer-badge badge-sleeping">待召回</span>
+          </div>
+          <div class="customer-item">
+            <div class="customer-avatar" style="background:#2e7d32;">陈</div>
+            <div class="customer-info">
+              <div class="name">陈同学</div>
+              <div class="detail">消费1次 · 昨天领券</div>
+            </div>
+            <span class="customer-badge badge-new">新客</span>
+          </div>
+          <div class="customer-item">
+            <div class="customer-avatar" style="background:#f57c00;">李</div>
+            <div class="customer-info">
+              <div class="name">李同学</div>
+              <div class="detail">消费3次 · 38天未到店</div>
+            </div>
+            <span class="customer-badge badge-sleeping">待召回</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CAMPAIGN PAGE ===== -->
+      <div class="page" id="page-campaign">
+        <div class="gen-header">
+          <button class="back-btn" onclick="showPage(&#39;page-home&#39;)">←</button>
+          <h2>开学季活动方案</h2>
+        </div>
+        <div class="camp-body">
+          <div class="campaign-card">
+            <div class="camp-title">🎯 投放策略建议</div>
+            <div class="camp-desc">基于你的店铺信息和学校节点自动生成</div>
+            
+            <div class="camp-section">
+              <div class="camp-section-title">📍 目标人群</div>
+              <div class="camp-tag-list">
+                <span class="camp-tag">🏫 XX大学周边3km</span>
+                <span class="camp-tag">👤 18-24岁</span>
+                <span class="camp-tag interest">🧋 奶茶爱好者</span>
+                <span class="camp-tag interest">📚 大学生活</span>
+                <span class="camp-tag interest">☀️ 军训/防晒</span>
+              </div>
+            </div>
+            <div class="camp-section">
+              <div class="camp-section-title">🔑 推荐关键词</div>
+              <div class="camp-tag-list">
+                <span class="camp-tag keyword">XX大学</span>
+                <span class="camp-tag keyword">开学季</span>
+                <span class="camp-tag keyword">军训必备</span>
+                <span class="camp-tag keyword">奶茶推荐</span>
+                <span class="camp-tag keyword">学校周边美食</span>
+                <span class="camp-tag keyword">下午茶</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="campaign-card">
+            <div class="camp-title">📦 建议投放素材（A/B测试）</div>
+            <div class="camp-desc">用300元预算测试3版素材效果</div>
+            <div class="material-cards">
+              <div class="material-item">
+                <div class="mat-icon">☀️</div>
+                <div class="mat-text">军训后冰柠檬茶<br>学生证立减3元</div>
+                <div class="mat-label">A版 · 场景痛点</div>
+              </div>
+              <div class="material-item">
+                <div class="mat-icon">👯</div>
+                <div class="mat-text">宿舍4人拼单<br>人均不到10元</div>
+                <div class="mat-label">B版 · 社交拼单</div>
+              </div>
+              <div class="material-item">
+                <div class="mat-icon">🎒</div>
+                <div class="mat-text">开学第一杯<br>第二杯半价</div>
+                <div class="mat-label">C版 · 开学仪式感</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="campaign-card">
+            <div class="camp-title">💰 预算建议</div>
+            <div class="budget-bar">
+              <div class="amount">¥300</div>
+              <div class="info">建议投放3天<br>每天100元，测试3版素材点击率</div>
+            </div>
+            <div class="camp-section" style="margin-top:12px;">
+              <div class="camp-section-title">📊 观察指标</div>
+              <div class="camp-tag-list">
+                <span class="camp-tag">点击率</span>
+                <span class="camp-tag">收藏/评论数</span>
+                <span class="camp-tag">私信咨询量</span>
+                <span class="camp-tag">优惠券领取数</span>
+                <span class="camp-tag">到店核销数</span>
+              </div>
+            </div>
+          </div>
+
+          <button class="gen-btn" onclick="showToast(&#39;方案已保存，可一键投放到聚光平台&#39;)">
+            <span class="btn-text">🚀 一键投放到聚光平台</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="navTo(&#39;page-home&#39;, this)">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">首页</span>
+      </button>
+      <button class="nav-item" onclick="navTo(&#39;page-generate&#39;, this)">
+        <span class="nav-icon">✨</span>
+        <span class="nav-label">AI生成</span>
+      </button>
+      <button class="nav-item" onclick="navTo(&#39;page-customers&#39;, this)">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">客户</span>
+      </button>
+      <button class="nav-item" onclick="navTo(&#39;page-campaign&#39;, this)">
+        <span class="nav-icon">🚀</span>
+        <span class="nav-label">投放</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Side Panel Guide -->
+<div class="side-panel">
+  <h3>Demo 体验流程</h3>
+  <div class="step">
+    <div class="step-num active">1</div>
+    <div class="step-text"><strong>首页</strong>：查看今日数据、智能召回提醒、快捷入口</div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-text"><strong>AI生成</strong>：输入产品信息，一键生成3版小红书文案</div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-text"><strong>客户管理</strong>：扫码领券自动记录，智能召回沉睡客户</div>
+  </div>
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-text"><strong>投放建议</strong>：开学季活动方案 + 聚光轻投放策略</div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// Page navigation
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  document.querySelector('.app').scrollTop = 0;
+  // Update nav
+  const navMap = { 'page-home': 0, 'page-generate': 1, 'page-customers': 2, 'page-campaign': 3 };
+  document.querySelectorAll('.nav-item').forEach((n, i) => {
+    n.classList.toggle('active', i === navMap[pageId]);
+  });
+  // Update side panel
+  const stepMap = { 'page-home': 0, 'page-generate': 1, 'page-customers': 2, 'page-campaign': 3 };
+  document.querySelectorAll('.step-num').forEach((s, i) => {
+    s.classList.toggle('active', i === stepMap[pageId]);
+  });
+}
+
+function navTo(pageId, el) {
+  showPage(pageId);
+}
+
+// Platform tag toggle
+function toggleTag(el) {
+  el.classList.toggle('selected');
+}
+
+// Generate content
+const results = [
+  {
+    tag: '场景种草',
+    tagClass: '',
+    title: '军训第一天，北门这杯冰柠檬茶救了我的命 ☀️',
+    content: '姐妹们！！军训完真的需要一杯冰的续命 🥵\n\nXX大学北门这家柠檬茶绝了！手打现做，冰块给得超足，一口下去整个人都活过来了～\n\n重点是👇凭学生证立减3元！买二送一！\n我们宿舍四个人一人一杯才花了30块 💰\n\n📍 XX大学北门步行2分钟\n⏰ 每天10:00-21:00\n🏷️ 军训期间还有"解暑套餐"\n\n#XX大学 #开学季 #军训必备 #柠檬茶 #学校周边美食',
+    tags: ['#XX大学', '#开学季', '#军训必备', '#柠檬茶', '#学校周边美食']
+  },
+  {
+    tag: '优惠吸引',
+    tagClass: 'hot',
+    title: '🔥 学生党看过来！第二杯半价！买二送一！',
+    content: 'XX大学的同学注意啦！！\n\n🎉 开学季限时福利 🎉\n✅ 凭学生证立减3元\n✅ 第二杯半价\n✅ 买二送一（宿舍拼单神器！）\n\n手打冰柠檬茶 \n用的是真柠檬+现打冰块\n不是那种糖浆兑水！喝过的都回购了～\n\n📍 XX大学北门\n⏰ 活动持续到9月30日\n\n4人拼单人均不到8块！比奶茶店的还便宜 🤩\n\n#开学福利 #学生优惠 #XX大学周边 #奶茶拼单',
+    tags: ['#开学福利', '#学生优惠', '#XX大学周边', '#奶茶拼单']
+  },
+  {
+    tag: '自然推荐',
+    tagClass: 'rec',
+    title: '在XX大学附近发现一家宝藏柠檬茶🍋',
+    content: '开学第一天被室友拉去的，没想到真的好好喝！！\n\n不是那种甜腻的糖浆味，是很清爽的柠檬香\n冰块也是现打的，口感很新鲜\n\n关键价格对学生很友好 🫶\n学生证减3块，两杯还能半价\n我们宿舍现在每周至少去三次...\n\n老板人也很好，上次我说想要少冰\n下次去他还记得我的习惯 😭\n\n推荐给所有XX大学的姐妹！\n北门走过去2分钟就到～\n\n#XX大学 #宝藏小店 #柠檬茶推荐 #大学生活',
+    tags: ['#XX大学', '#宝藏小店', '#柠檬茶推荐', '#大学生活']
+  }
+];
+
+function startGenerate() {
+  const btn = document.getElementById('generateBtn');
+  btn.classList.add('loading');
+  
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    document.getElementById('results').style.display = 'block';
+    showResult(0, document.querySelector('.result-tab'));
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+  }, 2000);
+}
+
+function showResult(idx, tabEl) {
+  document.querySelectorAll('.result-tab').forEach(t => t.classList.remove('active'));
+  tabEl.classList.add('active');
+  
+  const r = results[idx];
+  const html = `
+    <div class="result-card">
+      <span class="version-tag ${r.tagClass}">${r.tag}</span>
+      <h4>${r.title}</h4>
+      <div class="content-text">${r.content.replace(/\n/g, '<br>')}</div>
+      <div class="tags">${r.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      <div class="actions">
+        <button class="copy-btn" onclick="copyContent(this, ${idx})">📋 复制全文</button>
+        <button class="copy-btn" onclick="showToast('已保存到素材库')">💾 保存</button>
+        <button class="copy-btn" onclick="showPage('page-campaign')">🚀 去投放</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('result-content').innerHTML = html;
+}
+
+function copyContent(btn, idx) {
+  const text = results[idx].title + '\n\n' + results[idx].content;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✅ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋 复制全文';
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(() => {
+    btn.textContent = '✅ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋 复制全文';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+// Toast
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+</script>
+
+
+</body></html>
